@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -6,14 +7,10 @@ using SalesApp.Interfaces;
 
 namespace SalesApp.Plugins
 {
-    /// <summary>
-    /// Lớp này chịu trách nhiệm Load file .dll lúc runtime (khi app đang chạy)
-    /// Sử dụng kỹ thuật Reflection để tìm các class implement IDiscountPlugin.
-    /// </summary>
     public static class PluginManager
     {
-        // Lưu trữ Plugin đang được kích hoạt trong hệ thống
-        public static IDiscountPlugin? CurrentDiscountPlugin { get; private set; }
+        // Sử dụng List để lưu trữ TẤT CẢ các Plugin đang được kích hoạt
+        public static List<IDiscountPlugin> ActiveDiscountPlugins { get; private set; } = new List<IDiscountPlugin>();
 
         public static void LoadPlugin(string dllPath)
         {
@@ -22,21 +19,30 @@ namespace SalesApp.Plugins
 
             try
             {
-                // Nạp file .dll vào bộ nhớ
                 Assembly pluginAssembly = Assembly.LoadFrom(dllPath);
 
-                // Tìm class đầu tiên trong file .dll có implement IDiscountPlugin
-                var pluginType = pluginAssembly.GetTypes()
-                    .FirstOrDefault(t => typeof(IDiscountPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
+                // Tìm TẤT CẢ các class trong file .dll có implement IDiscountPlugin
+                var pluginTypes = pluginAssembly.GetTypes()
+                    .Where(t => typeof(IDiscountPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
-                if (pluginType != null)
+                int loadedCount = 0;
+                foreach (var type in pluginTypes)
                 {
-                    // Khởi tạo đối tượng từ class đó và gán vào biến toàn cục
-                    CurrentDiscountPlugin = (IDiscountPlugin?)Activator.CreateInstance(pluginType);
+                    var plugin = (IDiscountPlugin?)Activator.CreateInstance(type);
+                    if (plugin != null)
+                    {
+                        // Kiểm tra để tránh nạp trùng lặp một Plugin nhiều lần
+                        if (!ActiveDiscountPlugins.Any(p => p.PluginName == plugin.PluginName))
+                        {
+                            ActiveDiscountPlugins.Add(plugin);
+                            loadedCount++;
+                        }
+                    }
                 }
-                else
+
+                if (loadedCount == 0)
                 {
-                    throw new Exception("File DLL không chứa Plugin hợp lệ (không implement IDiscountPlugin).");
+                    throw new Exception("File DLL không chứa Plugin hợp lệ hoặc các Plugin này đã được nạp rồi.");
                 }
             }
             catch (Exception ex)

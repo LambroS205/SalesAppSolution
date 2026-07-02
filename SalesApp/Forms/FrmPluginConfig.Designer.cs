@@ -9,7 +9,7 @@
         private System.Windows.Forms.Button btnBrowse;
         private System.Windows.Forms.Button btnLoadPlugin;
         private System.Windows.Forms.Label lblStatusTitle;
-        private System.Windows.Forms.Label lblStatus;
+        private System.Windows.Forms.ListBox lstPlugins; // Dùng ListBox thay cho Label
 
         protected override void Dispose(bool disposing)
         {
@@ -25,7 +25,7 @@
             this.btnBrowse = new System.Windows.Forms.Button();
             this.btnLoadPlugin = new System.Windows.Forms.Button();
             this.lblStatusTitle = new System.Windows.Forms.Label();
-            this.lblStatus = new System.Windows.Forms.Label();
+            this.lstPlugins = new System.Windows.Forms.ListBox();
             this.SuspendLayout();
 
             // lblTitle
@@ -84,24 +84,22 @@
             this.lblStatusTitle.Name = "lblStatusTitle";
             this.lblStatusTitle.Size = new System.Drawing.Size(125, 19);
             this.lblStatusTitle.TabIndex = 5;
-            this.lblStatusTitle.Text = "Trạng thái hệ thống:";
+            this.lblStatusTitle.Text = "Plugin đang chạy:";
 
-            // lblStatus
-            this.lblStatus.AutoSize = true;
-            this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(53)))), ((int)(((byte)(69)))));
-            this.lblStatus.Location = new System.Drawing.Point(160, 210);
-            this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(161, 19);
-            this.lblStatus.TabIndex = 6;
-            this.lblStatus.Text = "Chưa có Plugin nào nạp";
+            // lstPlugins
+            this.lstPlugins.FormattingEnabled = true;
+            this.lstPlugins.ItemHeight = 15;
+            this.lstPlugins.Location = new System.Drawing.Point(160, 210);
+            this.lstPlugins.Name = "lstPlugins";
+            this.lstPlugins.Size = new System.Drawing.Size(410, 109);
+            this.lstPlugins.TabIndex = 6;
 
             // FrmPluginConfig
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(740, 500);
-            this.Controls.Add(this.lblStatus);
+            this.Controls.Add(this.lstPlugins);
             this.Controls.Add(this.lblStatusTitle);
             this.Controls.Add(this.btnLoadPlugin);
             this.Controls.Add(this.btnBrowse);

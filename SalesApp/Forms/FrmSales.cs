@@ -86,18 +86,29 @@ namespace SalesApp.Forms
 
                 decimal total = qty * selectedProduct.Price;
 
-                decimal discountAmount = 0;
-                // Kiểm tra xem hệ thống có đang gắn Plugin Giảm giá nào không
-                if (PluginManager.CurrentDiscountPlugin != null)
-                {
-                    // Truyền tổng tiền cho file .dll tính toán
-                    discountAmount = PluginManager.CurrentDiscountPlugin.CalculateDiscount(total);
+                decimal totalDiscountAmount = 0;
+                string appliedPluginsMsg = "";
 
-                    if (discountAmount > 0)
+                // Duyệt qua TẤT CẢ các Plugin đang được kích hoạt trong hệ thống
+                foreach (var plugin in PluginManager.ActiveDiscountPlugins)
+                {
+                    decimal discount = plugin.CalculateDiscount(total);
+                    if (discount > 0)
                     {
-                        total -= discountAmount;
-                        MessageBox.Show($"Áp dụng {PluginManager.CurrentDiscountPlugin.PluginName}!\nBạn được giảm: {discountAmount:N0} VNĐ", "Khuyến mãi từ Plugin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        totalDiscountAmount += discount;
+                        appliedPluginsMsg += $"- {plugin.PluginName}: {discount:N0} VNĐ\n";
                     }
+                }
+
+                // Nếu có áp dụng ít nhất 1 khuyến mãi
+                if (totalDiscountAmount > 0)
+                {
+                    total -= totalDiscountAmount;
+
+                    // Tránh trường hợp khuyến mãi cộng dồn giảm giá quá 100% làm tổng tiền bị âm
+                    if (total < 0) total = 0;
+
+                    MessageBox.Show($"Áp dụng khuyến mãi thành công:\n{appliedPluginsMsg}\n=> Tổng tiền được giảm: {totalDiscountAmount:N0} VNĐ", "Khuyến mãi từ Plugin", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
                 // Đổi trạng thái UI

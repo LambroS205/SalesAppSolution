@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Drawing;
 using System.Windows.Forms;
 using SalesApp.Plugins;
 
@@ -40,10 +39,9 @@ namespace SalesApp.Forms
 
             try
             {
-                // Gọi PluginManager để sử dụng Reflection đọc file dll
                 PluginManager.LoadPlugin(txtPluginPath.Text);
                 UpdateStatusUI();
-                MessageBox.Show("Đã nạp Plugin thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Đã nạp các Plugin thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -53,15 +51,17 @@ namespace SalesApp.Forms
 
         private void UpdateStatusUI()
         {
-            if (PluginManager.CurrentDiscountPlugin != null)
+            lstPlugins.Items.Clear();
+            if (PluginManager.ActiveDiscountPlugins.Count > 0)
             {
-                lblStatus.Text = $"Đang hoạt động: {PluginManager.CurrentDiscountPlugin.PluginName}";
-                lblStatus.ForeColor = Color.FromArgb(40, 167, 69); // Xanh lá
+                foreach (var plugin in PluginManager.ActiveDiscountPlugins)
+                {
+                    lstPlugins.Items.Add("✔️ " + plugin.PluginName);
+                }
             }
             else
             {
-                lblStatus.Text = "Chưa có Plugin nào được nạp";
-                lblStatus.ForeColor = Color.FromArgb(220, 53, 69); // Đỏ
+                lstPlugins.Items.Add("Chưa có Plugin nào được nạp.");
             }
         }
     }
