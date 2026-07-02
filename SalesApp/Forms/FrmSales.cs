@@ -20,8 +20,8 @@ namespace SalesApp.Forms
         {
             InitializeComponent();
             _currentUser = user;
-            _productRepo = new ProductRepository();
-            _orderRepo = new OrderRepository();
+            _productRepo = new ProductRepository(); // Khởi tạo trực tiếp
+            _orderRepo = new OrderRepository();     // Khởi tạo trực tiếp
         }
 
         private async void FrmSales_Load(object sender, EventArgs e)
@@ -84,48 +84,90 @@ namespace SalesApp.Forms
                     return;
                 }
 
-                decimal total = qty * selectedProduct.Price;
+                decimal originalTotal = qty * selectedProduct.Price;
+                decimal tempTotal = originalTotal;
 
+                // 1. ÁP DỤNG PLUGIN GIẢM GIÁ
                 decimal totalDiscountAmount = 0;
-                string appliedPluginsMsg = "";
-
-                // Duyệt qua TẤT CẢ các Plugin đang được kích hoạt trong hệ thống
+                string appliedDiscountMsg = "";
                 foreach (var plugin in PluginManager.ActiveDiscountPlugins)
                 {
-                    decimal discount = plugin.CalculateDiscount(total);
+                    decimal discount = plugin.CalculateDiscount(tempTotal);
                     if (discount > 0)
                     {
                         totalDiscountAmount += discount;
-                        appliedPluginsMsg += $"- {plugin.PluginName}: {discount:N0} VNĐ\n";
+                        appliedDiscountMsg += $"- {plugin.PluginName}: {discount:N0} VNĐ\n";
                     }
                 }
 
-                // Nếu có áp dụng ít nhất 1 khuyến mãi
                 if (totalDiscountAmount > 0)
                 {
-                    total -= totalDiscountAmount;
-
-                    // Tránh trường hợp khuyến mãi cộng dồn giảm giá quá 100% làm tổng tiền bị âm
-                    if (total < 0) total = 0;
-
-                    MessageBox.Show($"Áp dụng khuyến mãi thành công:\n{appliedPluginsMsg}\n=> Tổng tiền được giảm: {totalDiscountAmount:N0} VNĐ", "Khuyến mãi từ Plugin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    tempTotal -= totalDiscountAmount;
+                    if (tempTotal < 0) tempTotal = 0;
                 }
 
-                // Đổi trạng thái UI
+                // 2. ÁP DỤNG PLUGIN THUẾ (Dựa trên số tiền sau giảm)
+                decimal totalTaxAmount = 0;
+                string appliedTaxMsg = "";
+                foreach (var plugin in PluginManager.ActiveTaxPlugins)
+                {
+                    decimal tax = plugin.CalculateTax(tempTotal);
+                    if (tax > 0)
+                    {
+                        totalTaxAmount += tax;
+                        appliedTaxMsg += $"- {plugin.TaxName}: {tax:N0} VNĐ\n";
+                    }
+                }
+
+                decimal finalTotal = tempTotal + totalTaxAmount; // Tổng tiền cuối cùng = Sau giảm + Thuế
+
+                // Hiển thị thông báo nếu có bất kỳ Plugin nào được kích hoạt
+                string finalMessage = "";
+                if (totalDiscountAmount > 0) finalMessage += $"[GIẢM GIÁ]\n{appliedDiscountMsg}=> Tổng giảm: -{totalDiscountAmount:N0} VNĐ\n\n";
+                if (totalTaxAmount > 0) finalMessage += $"[THUẾ PHÍ]\n{appliedTaxMsg}=> Phụ thu: +{totalTaxAmount:N0} VNĐ\n\n";
+
+                if (finalMessage != "")
+                {
+                    MessageBox.Show($"Chi tiết Hóa đơn từ Plugin:\n\n{finalMessage}TỔNG THANH TOÁN: {finalTotal:N0} VNĐ",
+                                    "Hệ thống Plugin Tự động", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
                 btnSell.Enabled = false;
                 btnSell.Text = "ĐANG XỬ LÝ...";
 
                 try
                 {
-                    // Thực hiện lưu DB
-                    bool success = await _orderRepo.CreateOrderAsync(_currentUser.UserID, selectedProduct.ProductID, qty, total);
+                    bool success = await _orderRepo.CreateOrderAsync(_currentUser.UserID, selectedProduct.ProductID, qty, finalTotal);
                     if (success)
                     {
-                        MessageBox.Show("Thanh toán thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        var printResult = MessageBox.Show("Thanh toán thành công!\nBạn có muốn in hóa đơn (PDF) cho khách hàng không?", "In Hóa Đơn", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-                        // Reset form
+                        if (printResult == DialogResult.Yes)
+                        {
+                            using (SaveFileDialog sfd = new SaveFileDialog())
+                            {
+                                sfd.Filter = "PDF Document (*.pdf)|*.pdf";
+                                sfd.FileName = $"HoaDon_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+
+                                if (sfd.ShowDialog() == DialogResult.OK)
+                                {
+                                    SalesApp.Helpers.InvoiceGenerator.GeneratePdf(
+                                        sfd.FileName,
+                                        _currentUser.FullName,
+                                        selectedProduct.ProductName,
+                                        qty,
+                                        selectedProduct.Price,
+                                        originalTotal,
+                                        totalDiscountAmount,
+                                        totalTaxAmount, // Truyền thêm Thuế vào PDF
+                                        finalTotal
+                                    );
+                                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                                }
+                            }
+                        }
                         nudQuantity.Value = 1;
-                        await LoadProductsAsync(); // Tải lại để cập nhật tồn kho mới nhất
+                        await LoadProductsAsync();
                     }
                 }
                 catch (Exception ex)

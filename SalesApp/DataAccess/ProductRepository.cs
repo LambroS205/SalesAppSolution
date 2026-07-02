@@ -65,5 +65,59 @@ namespace SalesApp.DataAccess
                 await command.ExecuteNonQueryAsync();
             }
         }
+
+        // ==========================================
+        // CÁC HÀM CRUD (THÊM, SỬA, XÓA) BỔ SUNG
+        // ==========================================
+
+        public async Task<bool> InsertProductAsync(Product product)
+        {
+            using (var connection = DatabaseConnection.GetConnection())
+            {
+                await connection.OpenAsync();
+                string query = "INSERT INTO Products (ProductName, Price, StockQuantity) VALUES (@Name, @Price, @Stock)";
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Name", product.ProductName);
+                    command.Parameters.AddWithValue("@Price", product.Price);
+                    command.Parameters.AddWithValue("@Stock", product.StockQuantity);
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    return rowsAffected > 0;
+                }
+            }
+        }
+
+        public async Task<bool> UpdateProductAsync(Product product)
+        {
+            using (var connection = DatabaseConnection.GetConnection())
+            {
+                await connection.OpenAsync();
+                string query = "UPDATE Products SET ProductName = @Name, Price = @Price, StockQuantity = @Stock WHERE ProductID = @ID";
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Name", product.ProductName);
+                    command.Parameters.AddWithValue("@Price", product.Price);
+                    command.Parameters.AddWithValue("@Stock", product.StockQuantity);
+                    command.Parameters.AddWithValue("@ID", product.ProductID);
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    return rowsAffected > 0;
+                }
+            }
+        }
+
+        public async Task<bool> DeleteProductAsync(int productId)
+        {
+            using (var connection = DatabaseConnection.GetConnection())
+            {
+                await connection.OpenAsync();
+                string query = "DELETE FROM Products WHERE ProductID = @ID";
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@ID", productId);
+                    int rowsAffected = await command.ExecuteNonQueryAsync();
+                    return rowsAffected > 0;
+                }
+            }
+        }
     }
 }

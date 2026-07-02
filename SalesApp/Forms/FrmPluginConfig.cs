@@ -52,11 +52,19 @@ namespace SalesApp.Forms
         private void UpdateStatusUI()
         {
             lstPlugins.Items.Clear();
-            if (PluginManager.ActiveDiscountPlugins.Count > 0)
+
+            bool hasPlugins = PluginManager.ActiveDiscountPlugins.Count > 0 || PluginManager.ActiveTaxPlugins.Count > 0;
+
+            if (hasPlugins)
             {
                 foreach (var plugin in PluginManager.ActiveDiscountPlugins)
                 {
-                    lstPlugins.Items.Add("✔️ " + plugin.PluginName);
+                    lstPlugins.Items.Add("💰 [Giảm giá] " + plugin.PluginName);
+                }
+
+                foreach (var plugin in PluginManager.ActiveTaxPlugins)
+                {
+                    lstPlugins.Items.Add("⚖️ [Thuế Phí] " + plugin.TaxName);
                 }
             }
             else

@@ -33,12 +33,11 @@ namespace SalesApp.Forms
         {
             // Theo yêu cầu bài: Quyền User/Staff chỉ được thực hiện tác vụ bán hàng.
             // Quyền Admin được toàn quyền (quản trị, xem).
-            // Nút "Quản lý Sản phẩm" và "Tích hợp Plugin" chỉ dành cho Admin.
-
             if (!_currentUser.IsAdmin)
             {
-                btnProducts.Visible = false; // Ẩn nút quản lý sản phẩm
-                btnPlugins.Visible = false;  // Ẩn nút quản lý cấu hình Plugin
+                btnDashboard.Visible = false; // Ẩn nút Báo cáo
+                btnProducts.Visible = false;  // Ẩn nút Quản lý sản phẩm
+                btnPlugins.Visible = false;   // Ẩn nút Quản lý cấu hình Plugin
             }
         }
 
@@ -71,24 +70,30 @@ namespace SalesApp.Forms
             childForm.Show();
         }
 
+        private void btnDashboard_Click(object sender, EventArgs e)
+        {
+            HighlightButton(btnDashboard);
+            OpenChildForm(new FrmDashboard(), "Báo cáo Thống kê");
+        }
+
         private void btnSales_Click(object sender, EventArgs e)
         {
             HighlightButton(btnSales);
-            // Mở FrmSales thay vì MessageBox
+            // Mở FrmSales bằng toán tử new
             OpenChildForm(new FrmSales(_currentUser), "Chức năng Bán hàng");
         }
 
         private void btnProducts_Click(object sender, EventArgs e)
         {
             HighlightButton(btnProducts);
-            // Mở FrmProducts thay vì MessageBox
+            // Mở FrmProducts bằng toán tử new
             OpenChildForm(new FrmProducts(), "Quản lý Sản phẩm");
         }
 
         private void btnPlugins_Click(object sender, EventArgs e)
         {
             HighlightButton(btnPlugins);
-            // Mở FrmPluginConfig thay vì MessageBox
+            // Mở FrmPluginConfig bằng toán tử new
             OpenChildForm(new FrmPluginConfig(), "Quản lý Cấu hình Plugin");
         }
 
@@ -122,6 +127,7 @@ namespace SalesApp.Forms
         private void HighlightButton(Button clickedButton)
         {
             // Trả các nút về màu nền mặc định
+            btnDashboard.BackColor = Color.FromArgb(243, 244, 246);
             btnSales.BackColor = Color.FromArgb(243, 244, 246);
             btnProducts.BackColor = Color.FromArgb(243, 244, 246);
             btnPlugins.BackColor = Color.FromArgb(243, 244, 246);

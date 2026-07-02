@@ -7,6 +7,7 @@
         private System.Windows.Forms.Panel pnlLogo;
         private System.Windows.Forms.Label lblLogo;
         private System.Windows.Forms.Label lblUserInfo;
+        private System.Windows.Forms.Button btnDashboard;
         private System.Windows.Forms.Button btnSales;
         private System.Windows.Forms.Button btnProducts;
         private System.Windows.Forms.Button btnPlugins;
@@ -30,6 +31,7 @@
             this.pnlLogo = new System.Windows.Forms.Panel();
             this.lblLogo = new System.Windows.Forms.Label();
             this.lblUserInfo = new System.Windows.Forms.Label();
+            this.btnDashboard = new System.Windows.Forms.Button();
             this.btnSales = new System.Windows.Forms.Button();
             this.btnProducts = new System.Windows.Forms.Button();
             this.btnPlugins = new System.Windows.Forms.Button();
@@ -48,6 +50,7 @@
             this.pnlSidebar.Controls.Add(this.btnPlugins);
             this.pnlSidebar.Controls.Add(this.btnProducts);
             this.pnlSidebar.Controls.Add(this.btnSales);
+            this.pnlSidebar.Controls.Add(this.btnDashboard);
             this.pnlSidebar.Controls.Add(this.btnLogout);
             this.pnlSidebar.Controls.Add(this.pnlLogo);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
@@ -86,6 +89,23 @@
             this.lblUserInfo.TabIndex = 1;
             this.lblUserInfo.Text = "Xin chào, User";
 
+            // btnDashboard
+            this.btnDashboard.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnDashboard.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnDashboard.FlatAppearance.BorderSize = 0;
+            this.btnDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDashboard.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            this.btnDashboard.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
+            this.btnDashboard.Location = new System.Drawing.Point(0, 100);
+            this.btnDashboard.Name = "btnDashboard";
+            this.btnDashboard.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
+            this.btnDashboard.Size = new System.Drawing.Size(220, 50);
+            this.btnDashboard.TabIndex = 5;
+            this.btnDashboard.Text = "Báo cáo Thống kê";
+            this.btnDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnDashboard.UseVisualStyleBackColor = true;
+            this.btnDashboard.Click += new System.EventHandler(this.btnDashboard_Click);
+
             // btnSales
             this.btnSales.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSales.Dock = System.Windows.Forms.DockStyle.Top;
@@ -93,7 +113,7 @@
             this.btnSales.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSales.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.btnSales.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
-            this.btnSales.Location = new System.Drawing.Point(0, 100);
+            this.btnSales.Location = new System.Drawing.Point(0, 150);
             this.btnSales.Name = "btnSales";
             this.btnSales.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnSales.Size = new System.Drawing.Size(220, 50);
@@ -110,7 +130,7 @@
             this.btnProducts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnProducts.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.btnProducts.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
-            this.btnProducts.Location = new System.Drawing.Point(0, 150);
+            this.btnProducts.Location = new System.Drawing.Point(0, 200);
             this.btnProducts.Name = "btnProducts";
             this.btnProducts.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnProducts.Size = new System.Drawing.Size(220, 50);
@@ -127,7 +147,7 @@
             this.btnPlugins.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPlugins.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
             this.btnPlugins.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(48)))));
-            this.btnPlugins.Location = new System.Drawing.Point(0, 200);
+            this.btnPlugins.Location = new System.Drawing.Point(0, 250);
             this.btnPlugins.Name = "btnPlugins";
             this.btnPlugins.Padding = new System.Windows.Forms.Padding(15, 0, 0, 0);
             this.btnPlugins.Size = new System.Drawing.Size(220, 50);

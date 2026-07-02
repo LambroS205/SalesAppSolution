@@ -9,8 +9,11 @@ namespace SalesApp.Plugins
 {
     public static class PluginManager
     {
-        // Sử dụng List để lưu trữ TẤT CẢ các Plugin đang được kích hoạt
+        // Danh sách Plugin Giảm giá
         public static List<IDiscountPlugin> ActiveDiscountPlugins { get; private set; } = new List<IDiscountPlugin>();
+
+        // Danh sách Plugin Thuế mới
+        public static List<ITaxPlugin> ActiveTaxPlugins { get; private set; } = new List<ITaxPlugin>();
 
         public static void LoadPlugin(string dllPath)
         {
@@ -20,23 +23,33 @@ namespace SalesApp.Plugins
             try
             {
                 Assembly pluginAssembly = Assembly.LoadFrom(dllPath);
+                int loadedCount = 0;
 
-                // Tìm TẤT CẢ các class trong file .dll có implement IDiscountPlugin
-                var pluginTypes = pluginAssembly.GetTypes()
+                // 1. Quét các class implement IDiscountPlugin
+                var discountTypes = pluginAssembly.GetTypes()
                     .Where(t => typeof(IDiscountPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
-                int loadedCount = 0;
-                foreach (var type in pluginTypes)
+                foreach (var type in discountTypes)
                 {
                     var plugin = (IDiscountPlugin?)Activator.CreateInstance(type);
-                    if (plugin != null)
+                    if (plugin != null && !ActiveDiscountPlugins.Any(p => p.PluginName == plugin.PluginName))
                     {
-                        // Kiểm tra để tránh nạp trùng lặp một Plugin nhiều lần
-                        if (!ActiveDiscountPlugins.Any(p => p.PluginName == plugin.PluginName))
-                        {
-                            ActiveDiscountPlugins.Add(plugin);
-                            loadedCount++;
-                        }
+                        ActiveDiscountPlugins.Add(plugin);
+                        loadedCount++;
+                    }
+                }
+
+                // 2. Quét các class implement ITaxPlugin
+                var taxTypes = pluginAssembly.GetTypes()
+                    .Where(t => typeof(ITaxPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
+
+                foreach (var type in taxTypes)
+                {
+                    var plugin = (ITaxPlugin?)Activator.CreateInstance(type);
+                    if (plugin != null && !ActiveTaxPlugins.Any(p => p.TaxName == plugin.TaxName))
+                    {
+                        ActiveTaxPlugins.Add(plugin);
+                        loadedCount++;
                     }
                 }
 
