@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SalesApp.DiscountPlugin/SalesApp.DiscountPlugin.csproj" />
+  <Project Path="SalesApp/SalesApp.csproj" />
+</Solution>
